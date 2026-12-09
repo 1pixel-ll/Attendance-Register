@@ -1,0 +1,388 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Attendance Register</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: solid header band; overview; tabs for subjects, history, backup */
+:root{--bg:#f2f4f7;--surface:#fff;--soft:#f6f8fa;--ink:#1c2430;--muted:#566072;--line:#d9dee5;--primary:#1f4e8c;--on-primary:#fff;--band:#17375e;--on-band:#fff;--ok:#1e6b45;--bad:#a8322a;--warn:#855700;--t0:#1f4e8c;--t1:#63409a;--t2:#0f6a70;--t3:#8a4f22;--t4:#98356a;--t5:#566014;--font:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--surface:#1b212a;--soft:#232a35;--ink:#e8ebf0;--muted:#a3adbb;--line:#323b48;--primary:#8db8f0;--on-primary:#0f1a2a;--band:#182538;--on-band:#eef2f8;--ok:#74c79b;--bad:#f0928a;--warn:#e0b35c;--t0:#8db8f0;--t1:#c3a6ee;--t2:#6fc7c9;--t3:#dcab85;--t4:#ee9fc4;--t5:#b4c06a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161d;--surface:#1b212a;--soft:#232a35;--ink:#e8ebf0;--muted:#a3adbb;--line:#323b48;--primary:#8db8f0;--on-primary:#0f1a2a;--band:#182538;--on-band:#eef2f8;--ok:#74c79b;--bad:#f0928a;--warn:#e0b35c;--t0:#8db8f0;--t1:#c3a6ee;--t2:#6fc7c9;--t3:#dcab85;--t4:#ee9fc4;--t5:#b4c06a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--font)}
+.inner{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;line-height:1.2}h2{font-size:19px}h3{font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.muted{color:var(--muted)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+header{background:var(--band);color:var(--on-band);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+header .inner{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-block:18px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{width:38px;height:38px;flex:none}
+header p{opacity:.8;font-size:15px}
+.actions,.row{display:flex;flex-wrap:wrap;gap:10px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:8px 14px;font-weight:600;min-height:42px;transition:background-color .15s,color .15s,border-color .15s,transform .08s}
+button:hover{border-color:var(--muted)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.4;cursor:default}
+button svg{width:17px;height:17px;flex:none}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+header :focus-visible{outline-color:var(--on-band)}
+header button{background:transparent;color:inherit;border-color:rgb(255 255 255/.4)}
+header button:hover{border-color:#fff}
+header .primary{background:#fff;border-color:#fff;color:#17375e}
+.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.link{border:0;background:none;color:var(--primary);padding:4px 6px;min-height:34px}
+.link:hover{text-decoration:underline}
+main.inner{padding-block:20px 100px}
+.overview{margin-bottom:18px}
+.data{margin-top:28px;border-top:1px solid var(--line);padding-top:10px}
+.data .panel{margin-top:8px}
+.panel,.subject,.overview{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.panel{padding:20px}
+.overview{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);overflow:hidden}
+.overall{padding:18px 20px;display:grid;gap:10px;align-content:center}
+.overall strong{font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.figure{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.stats{background:var(--soft);border-left:1px solid var(--line);padding:6px 20px;display:grid;align-content:center}
+.stats div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.stats div:first-child{border-top:0}
+.stats b{font-variant-numeric:tabular-nums;font-size:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.seg{display:flex}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:5px 0 0 5px;margin:0}
+.seg button:last-child{border-radius:0 5px 5px 0}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.toolbar label{display:flex;align-items:center;gap:8px}
+select{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:8px;min-height:42px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
+.subject{padding:18px;display:grid;gap:12px;grid-template-rows:auto auto 1fr auto auto auto;transition:border-color .15s}
+.subject:hover{border-color:var(--muted)}
+.top{display:flex;gap:12px;align-items:start}
+.tile{width:42px;height:42px;flex:none;border-radius:6px;display:grid;place-items:center;font-weight:700;color:var(--surface);background:var(--tag)}
+.name{min-width:0;flex:1}
+.name p{font-size:15px}
+.score{text-align:right;font-size:15px}
+.pct{font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:8px;background:var(--line);border-radius:4px}
+.bar i{display:block;height:100%;background:currentColor;border-radius:4px;transition:width .45s ease}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.status{font-weight:600}
+.history{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:22px;font-size:14px}
+.history b{width:22px;height:22px;display:grid;place-items:center;border-radius:3px;font-size:12px;border:1px solid currentColor}
+.history .muted{margin-right:4px}
+.marks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.marks button{min-height:48px}
+.present{border-color:var(--ok);color:var(--ok)}.absent{border-color:var(--bad);color:var(--bad)}
+@media (hover:hover){.present:hover{background:var(--ok);border-color:var(--ok);color:var(--surface)}.absent:hover{background:var(--bad);border-color:var(--bad);color:var(--surface)}}
+.foot{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end;font-size:15px;border-top:1px solid var(--line);padding-top:8px}
+.foot span{margin-right:auto}
+.steps{margin:12px 0 18px;padding-left:20px;max-width:60ch}
+form{display:grid;gap:14px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,textarea{width:100%;background:var(--surface);border:1px solid var(--muted);border-radius:5px;padding:8px 10px;font-weight:400}
+textarea{min-height:140px;font-size:14px}
+.error{color:var(--bad);font-weight:600}
+dialog{width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);padding:22px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px}
+dialog::backdrop{background:rgb(10 15 22/.55)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 32px);display:flex;gap:16px;align-items:center;padding:8px 10px 8px 16px;border-radius:6px;background:var(--ink);color:var(--surface);z-index:20}
+.toast button{background:transparent;color:inherit;border-color:currentColor;min-height:36px;padding:4px 12px}
+.bump{animation:bump .35s ease}
+@keyframes bump{40%{transform:scale(1.12)}}
+@media (max-width:640px){.overview{grid-template-columns:1fr}.stats{border-left:0;border-top:1px solid var(--line);grid-template-columns:1fr 1fr;column-gap:24px;padding-block:4px}.stats div:nth-child(2){border-top:0}.fields{grid-template-columns:1fr}.foot span{flex-basis:100%}.subject{padding:14px}.tile{width:34px;height:34px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header>
+  <div class="inner">
+    <div class="brand">
+      <svg viewBox="0 0 38 38" aria-hidden="true"><rect x="5" y="3" width="28" height="32" rx="3" fill="#fff"/><path d="M11 3v32" stroke="#a8322a" stroke-width="2"/><path d="M16 19l4 4 8-9" fill="none" stroke="#17375e" stroke-width="3"/></svg>
+      <h1>Attendance Register</h1>
+    </div>
+    <div class="actions"><button id="themeBtn" type="button">Dark mode</button><button class="primary" id="addBtn" type="button">Add subject</button></div>
+  </div>
+</header>
+
+<main class="inner">
+  <p class="error" id="storeWarn" hidden>This browser is blocking storage, so your records will be lost when you close the page.</p>
+  <section class="overview" id="summary" hidden aria-label="Overview"></section>
+  <div id="tab-subjects">
+    <div class="toolbar" id="toolbar" hidden>
+      <div class="seg" role="group" aria-label="Show subjects"><button type="button" data-filter="all">All</button><button type="button" data-filter="low">Below minimum</button></div>
+      <label>Sort by<select id="sort"><option value="added">Order added</option><option value="low">Lowest attendance</option><option value="name">Name</option><option value="credits">Credits</option></select></label>
+    </div>
+    <div class="list" id="list"></div>
+    <p class="muted" id="none" hidden></p>
+    <section class="panel" id="empty">
+      <h2>Set up your register</h2>
+      <ol class="steps"><li>Add each subject from your syllabus.</li><li>After every class, press Present or Absent.</li></ol>
+      <button class="primary" type="button" id="firstBtn">Add your first subject</button>
+    </section>
+  </div>
+  <div class="data">
+    <button type="button" class="link" id="dataBtn" aria-expanded="false">Back up or restore records</button>
+  <div id="dataPanel" class="panel" hidden>
+    <h2>Back up or restore</h2>
+    <p class="muted">Records are saved only in this browser. Copy the text below and keep it somewhere safe. To restore, paste a saved copy here and press Restore.</p>
+    <p><textarea id="backup" aria-label="Backup text" spellcheck="false"></textarea></p>
+    <div class="row"><button type="button" id="copyBtn">Copy backup</button><button type="button" id="restoreBtn">Restore</button></div>
+    <p id="dataMsg" role="status"></p>
+  </div>
+  </div>
+</main>
+
+<dialog id="formPanel" aria-labelledby="formTitle">
+    <form id="form" novalidate>
+      <h2 id="formTitle">Add subject</h2>
+      <div class="fields">
+        <label>Subject name<input id="fName" maxlength="60" placeholder="Engineering Mathematics I" autocomplete="off"></label>
+        <label>Subject code (optional)<input id="fCode" maxlength="20" placeholder="MA101" autocomplete="off"></label>
+        <label>Classes held so far<input id="fTotal" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label>Classes you attended<input id="fAttended" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label>Credits (optional)<input id="fCredits" type="number" min="0" max="30" step="0.5" inputmode="decimal"></label>
+        <label>Minimum attendance required (%)<input id="fTarget" type="number" min="1" max="100" step="1" inputmode="numeric"></label>
+      </div>
+      <p class="error" id="formError" role="alert" hidden></p>
+      <div class="row"><button class="primary" type="submit" id="saveBtn">Save subject</button><button type="button" id="cancelBtn">Cancel</button></div>
+    </form>
+  </dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastUndo">Undo</button></div>
+
+<script>
+(function(){
+const KEY='attendance-register-v1';
+const $=id=>document.getElementById(id);
+let subjects=[], editing=null, confirming=null;
+const PREF=KEY+'-view';
+let filter='all', sort='added', theme=null, order=null, lastMark=null, toastTimer=0;
+const shown={}; // last drawn bar width per subject, so changes animate
+try{const v=JSON.parse(localStorage.getItem(PREF))||{}; if(v.filter==='low')filter='low'; if(v.sort==='low'||v.sort==='name'||v.sort==='credits')sort=v.sort; if(v.theme==='dark'||v.theme==='light')theme=v.theme;}catch(e){}
+const savePref=()=>{try{localStorage.setItem(PREF,JSON.stringify({filter,sort,theme}))}catch(e){}};
+const isCredit=n=>typeof n==='number'&&n>=0&&n<=30;
+const isLow=s=>s.total>0&&s.attended*100<s.target*s.total;
+const ratio=s=>s.total?s.attended/s.total:2;
+// Order is fixed until the view changes, so cards never jump while you are marking
+function arrange(){
+  const a=subjects.filter(s=>filter==='all'||isLow(s));
+  if(sort==='low')a.sort((x,y)=>ratio(x)-ratio(y));
+  if(sort==='credits')a.sort((x,y)=>(y.credits??-1)-(x.credits??-1));
+  if(sort==='name')a.sort((x,y)=>x.name.localeCompare(y.name));
+  order=a.map(s=>s.id);
+}
+
+const isCount=n=>Number.isInteger(n)&&n>=0;
+function fits(log,total,attended){const p=log.filter(e=>e.m==='P').length; return p<=attended&&log.length-p<=total-attended}
+function clean(data){
+  if(!data||!Array.isArray(data.subjects)) throw new Error('bad');
+  return data.subjects.map((s,i)=>{
+    if(!s||typeof s.name!=='string'||!s.name.trim()||!isCount(s.total)||!isCount(s.attended)||s.attended>s.total||!Number.isInteger(s.target)||s.target<1||s.target>100) throw new Error('bad');
+    const log=(Array.isArray(s.log)?s.log:[]).filter(e=>e&&(e.m==='P'||e.m==='A')).map(e=>({m:e.m}));
+    return {id:newId(),name:s.name,code:String(s.code||''),total:s.total,attended:s.attended,target:s.target,
+      credits:isCredit(s.credits)?s.credits:null,
+      color:Number.isInteger(s.color)&&s.color>=0&&s.color<6?s.color:i%6,
+      log:fits(log,s.total,s.attended)?log:[]};
+  });
+}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function load(){
+  try{const raw=localStorage.getItem(KEY); if(raw) subjects=clean(JSON.parse(raw));}
+  catch(e){ $('storeWarn').hidden=false; if(e.message==='bad'||e.name==='SyntaxError') $('storeWarn').textContent='Saved records could not be read. Restore them from a backup.'; }
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({subjects}))}catch(e){$('storeWarn').hidden=false}
+}
+
+const pct=(a,t)=>t?(Math.floor(a*1000/t)/10)+'%':'–';
+const plural=n=>n+(n===1?' class':' classes');
+function status(s){
+  const {attended:a,total:t,target:p}=s;
+  if(!t) return {cls:'muted',text:'No classes marked yet.'};
+  if(a*100>=p*t){
+    const miss=Math.floor(a*100/p)-t;
+    return miss>0?{cls:'ok',text:'You can miss '+plural(miss)+' and stay at '+p+'% or more.'}
+                 :{cls:'warn',text:'On the limit. Missing the next class puts you below '+p+'%.'};
+  }
+  if(p===100) return {cls:'bad',text:'Below 100%. A missed class means 100% can no longer be reached.'};
+  return {cls:'bad',text:'Attend the next '+plural(Math.ceil((p*t-100*a)/(100-p)))+' in a row to reach '+p+'%.'};
+}
+
+const initials=n=>n.trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]).join('').toUpperCase();
+function tile(s){const t=el('div','tile',initials(s.name)); t.style.setProperty('--tag','var(--t'+s.color+')'); t.setAttribute('aria-hidden','true'); return t}
+const ICON={P:'<path d="M3 9.5l4 4 8-9"/>',A:'<path d="M4 4l10 10M14 4L4 14"/>'};
+function icon(b,m){b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">'+ICON[m]+'</svg>')}
+function el(tag,cls,text){const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n}
+function btn(label,cls,act,id,aria){const b=el('button',cls,label); b.type='button'; b.dataset.act=act; b.dataset.id=id; if(aria)b.setAttribute('aria-label',aria); return b}
+
+function render(){
+  const focused=document.activeElement&&document.activeElement.dataset.act?{...document.activeElement.dataset}:null;
+  const list=$('list'); list.textContent='';
+  if(!order)arrange();
+  const grow=[];
+  for(const s of order.map(id=>subjects.find(x=>x.id===id)).filter(Boolean)){
+    const st=status(s), card=el('article','subject');
+    const top=el('div','top'), name=el('div','name');
+    const title=el('h3','',s.name);
+    name.append(title, el('p','muted',[s.code,s.credits===null?'':s.credits+(s.credits===1?' credit':' credits'),'Minimum '+s.target+'%'].filter(Boolean).join(' · ')));
+    const num=el('div','score');
+    num.append(el('div','pct '+st.cls,pct(s.attended,s.total)), el('div','muted',s.attended+' of '+s.total+' attended'));
+    top.append(tile(s),name,num);
+    const bar=el('div','bar '+st.cls), fill=el('i'), tick=el('b');
+    const width=s.total?s.attended/s.total*100:0;
+    fill.style.width=(shown[s.id]??0)+'%'; grow.push([fill,width]); shown[s.id]=width; tick.style.left='calc('+s.target+'% - 1px)';
+    bar.setAttribute('aria-hidden','true'); bar.append(fill,tick);
+    const history=el('div','history');
+    if(s.log.length){
+      history.append(el('span','muted','Recent'));
+      for(const e of s.log.slice(-8)){
+        const word=e.m==='P'?'Present':'Absent', box=el('b',e.m==='P'?'ok':'bad',e.m);
+        box.title=word; box.setAttribute('aria-label',box.title); box.setAttribute('role','img'); history.append(box);
+      }
+    }else history.append(el('span','muted','Your marked classes will show here.'));
+    const marks=el('div','marks');
+    const yes=btn('Present','present','P',s.id,'Mark present for '+s.name), no=btn('Absent','absent','A',s.id,'Mark absent for '+s.name);
+    icon(yes,'P'); icon(no,'A'); marks.append(yes,no);
+    const foot=el('div','foot'), last=s.log[s.log.length-1];
+    const note=el('span','muted',last?'Last marked '+(last.m==='P'?'present':'absent'):'');
+    foot.append(note);
+    if(confirming===s.id){
+      note.textContent='Delete this subject and its records?'; note.className='error';
+      foot.append(btn('Yes, delete','link','delete',s.id), btn('Keep','link','keep',s.id));
+    }else{
+      const u=btn('Undo','link','undo',s.id); u.disabled=!s.log.length;
+      foot.append(u, btn('Edit','link','edit',s.id), btn('Delete','link','ask',s.id));
+    }
+    card.append(top,bar,el('p','status '+st.cls,st.text),history,marks,foot);
+    card.dataset.card=s.id;
+    list.append(card);
+  }
+  list.offsetWidth; for(const [f,w] of grow) f.style.width=w+'%';
+  $('toolbar').hidden=!subjects.length;
+  $('none').hidden=!(subjects.length&&!order.length);
+  $('none').textContent='No subject is below its minimum.';
+  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+  $('sort').value=sort;
+  const sum=$('summary'); sum.textContent=''; sum.hidden=!subjects.length; $('empty').hidden=!!subjects.length;
+  if(subjects.length){
+    const a=subjects.reduce((n,s)=>n+s.attended,0), t=subjects.reduce((n,s)=>n+s.total,0);
+    const low=subjects.filter(isLow).length;
+    const cls=low?'bad':t?'ok':'muted';
+    const main=el('div','overall'), fig=el('div','figure'), bar=el('div','bar'), fill=el('i'); bar.style.color='var(--primary)';
+    fig.append(el('strong','',pct(a,t)), el('span','muted','overall attendance'));
+    fill.style.width=(t?a/t*100:0)+'%'; bar.setAttribute('aria-hidden','true'); bar.append(fill);
+    main.append(fig,bar,el('p','status '+cls,!t?'Mark your first class to see your attendance.':low?low+(low===1?' subject is':' subjects are')+' below the minimum.':'Every marked subject meets its minimum.'));
+    const stats=el('div','stats');
+    for(const [label,value] of [['Classes held',t],['Classes attended',a],['Total credits',subjects.reduce((n,s)=>n+(s.credits||0),0)],['Classes missed',t-a]]){
+      const d=el('div'); d.append(el('span','muted',label),el('b','',String(value))); stats.append(d);
+    }
+    sum.append(main,stats);
+  }
+  if(focused){const b=list.querySelector('[data-act="'+focused.act+'"][data-id="'+focused.id+'"]'); if(b&&!b.disabled)b.focus({preventScroll:true})}
+  if(!$('dataPanel').hidden) $('backup').value=JSON.stringify({subjects});
+}
+
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const s=subjects.find(x=>x.id===b.dataset.id); if(!s) return;
+  const act=b.dataset.act;
+  if(act==='P'||act==='A'){ s.total++; if(act==='P')s.attended++; const entry={m:act}; s.log.push(entry); confirming=null;
+    save(); render(); toast(s,entry);
+    const n=$('list').querySelector('[data-card="'+s.id+'"] .pct'); if(n)n.classList.add('bump');
+    return; }
+  else if(act==='undo'){ const last=s.log.pop(); if(!last)return; s.total--; if(last.m==='P')s.attended--; hideToast(); }
+  else if(act==='edit'){ openForm(s); return; }
+  else if(act==='ask'){ confirming=s.id; }
+  else if(act==='keep'){ confirming=null; }
+  else if(act==='delete'){ subjects=subjects.filter(x=>x!==s); order=null; hideToast(); confirming=null; if(editing===s.id)closeForm(); }
+  save(); render();
+});
+// Holding Enter must not count one class many times
+$('list').addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()});
+
+function openForm(s){
+  editing=s?s.id:null;
+  $('formTitle').textContent=s?'Edit subject':'Add subject';
+  $('saveBtn').textContent=s?'Save changes':'Save subject';
+  $('fName').value=s?s.name:''; $('fCode').value=s?s.code:'';
+  $('fTotal').value=s?s.total:0; $('fAttended').value=s?s.attended:0;
+  $('fCredits').value=s&&s.credits!==null?s.credits:'';
+  $('fTarget').value=s?s.target:(subjects.length?subjects[subjects.length-1].target:75);
+  $('formError').hidden=true; hideToast(); $('formPanel').showModal(); $('fName').focus();
+}
+function closeForm(){editing=null; if($('formPanel').open)$('formPanel').close()}
+$('formPanel').addEventListener('close',()=>{if(!$('formPanel').open)editing=null});
+$('addBtn').onclick=()=>openForm(null);
+$('cancelBtn').onclick=closeForm;
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('fName').value.trim(), code=$('fCode').value.trim();
+  const num=id=>$(id).value.trim()===''?NaN:Number($(id).value);
+  const credits=$('fCredits').value.trim()===''?null:num('fCredits');
+  const total=num('fTotal'), attended=num('fAttended'), target=num('fTarget');
+  const err=!name?'Enter the subject name.'
+    :subjects.some(s=>s.id!==editing&&s.name.toLowerCase()===name.toLowerCase()&&s.code.toLowerCase()===code.toLowerCase())?'This subject is already in your list.'
+    :!isCount(total)||!isCount(attended)?'Class counts must be whole numbers, 0 or more.'
+    :attended>total?'Classes attended cannot be more than classes held.'
+    :$('fCredits').validity.badInput||(credits!==null&&!isCredit(credits))?'Credits must be a number from 0 to 30.'
+    :!Number.isInteger(target)||target<1||target>100?'Minimum attendance must be a whole number from 1 to 100.':'';
+  if(err){$('formError').textContent=err; $('formError').hidden=false; return}
+  const s=subjects.find(x=>x.id===editing);
+  if(s){
+    if(!fits(s.log,total,attended)) s.log=[]; // history no longer matches the corrected counts
+    Object.assign(s,{name,code,total,attended,target,credits});
+  }else{
+    const used=[0,1,2,3,4,5].map(c=>subjects.filter(x=>x.color===c).length);
+    subjects.push({id:newId(),name,code,total,attended,target,credits,color:used.indexOf(Math.min(...used)),log:[]});
+  }
+  if(!s){filter='all'; savePref()}
+  order=null; closeForm(); save(); render();
+});
+
+$('dataBtn').onclick=()=>{
+  const panel=$('dataPanel'); panel.hidden=!panel.hidden; $('dataBtn').setAttribute('aria-expanded',String(!panel.hidden));
+  armed=false; $('dataMsg').textContent=''; render();
+};
+$('firstBtn').onclick=()=>openForm(null);
+$('copyBtn').onclick=()=>{
+  $('backup').value=JSON.stringify({subjects});
+  const fail=()=>{$('backup').select(); $('dataMsg').textContent='Copying is blocked. The text is selected, so copy it by hand.'};
+  navigator.clipboard?navigator.clipboard.writeText($('backup').value).then(()=>$('dataMsg').textContent='Backup copied.',fail):fail();
+};
+let armed=false;
+$('backup').addEventListener('input',()=>{armed=false; $('dataMsg').textContent=''});
+$('restoreBtn').onclick=()=>{
+  let next;
+  try{next=clean(JSON.parse($('backup').value))}catch(e){$('dataMsg').textContent='That text is not a valid backup. Paste the full copied text.'; return}
+  if(subjects.length&&!armed){armed=true; $('dataMsg').textContent='This replaces your current records. Press Restore again to confirm.'; return}
+  armed=false; subjects=next; order=null; hideToast(); confirming=null; closeForm(); save(); render(); $('dataMsg').textContent='Records restored.';
+};
+
+function hideToast(){clearTimeout(toastTimer); $('toast').hidden=true; lastMark=null}
+function toast(s,entry){
+  hideToast(); lastMark={id:s.id,entry};
+  $('toastText').textContent=s.name+': marked '+(entry.m==='P'?'present':'absent');
+  $('toast').hidden=false; toastTimer=setTimeout(hideToast,6000);
+}
+$('toastUndo').onclick=()=>{
+  const s=lastMark&&subjects.find(x=>x.id===lastMark.id);
+  if(s&&s.log[s.log.length-1]===lastMark.entry){s.log.pop(); s.total--; if(lastMark.entry.m==='P')s.attended--; save(); render()}
+  hideToast();
+};
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter; order=null; savePref(); render()});
+$('sort').onchange=()=>{sort=$('sort').value; order=null; savePref(); render()};
+
+const root=document.documentElement, media=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':media.matches;
+const themeLabel=()=>$('themeBtn').textContent=isDark()?'Light mode':'Dark mode';
+if(theme)root.dataset.theme=theme;
+$('themeBtn').onclick=()=>{theme=isDark()?'light':'dark'; root.dataset.theme=theme; savePref()};
+new MutationObserver(themeLabel).observe(root,{attributes:true,attributeFilter:['data-theme']});
+media.addEventListener('change',themeLabel); themeLabel();
+
+window.addEventListener('storage',e=>{if(e.key===KEY){try{subjects=e.newValue?clean(JSON.parse(e.newValue)):[]; order=null; hideToast(); closeForm(); render()}catch(_){}}});
+load(); render();
+})();
+</script>
+
+</body></html>
